@@ -1,0 +1,50 @@
+# ===========================================
+# .dockerignore — Fichiers exclus du build Docker
+# ===========================================
+# Ce fichier fonctionne comme .gitignore mais pour Docker.
+# Tout ce qui est listé ici ne sera PAS copié dans l'image Docker.
+# Cela rend le build plus rapide et l'image plus légère.
+
+# Dépendances (seront installées dans le conteneur)
+node_modules
+vendor
+
+# Contrôle de version
+.git
+.gitignore
+.gitattributes
+
+# Environnement local (les secrets ne doivent JAMAIS être dans l'image)
+.env
+.env.backup
+.env.production
+
+# Base de données locale
+database/*.sqlite
+
+# Cache et logs locaux
+storage/logs/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+
+# Assets compilés (seront recompilés dans le build)
+public/build
+public/hot
+
+# IDE et éditeurs
+.idea
+.vscode
+.fleet
+.zed
+.editorconfig
+
+# Tests et CI
+tests
+phpunit.xml
+.phpunit.cache
+.phpunit.result.cache
+
+# Documentation Docker (pas besoin dans l'image)
+DOCKER_GUIDE.md
+docker-compose.yml

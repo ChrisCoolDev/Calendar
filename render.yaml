@@ -1,0 +1,66 @@
+# ============================================================
+# Infrastructure as Code pour Render.com
+# ============================================================
+# Ce fichier dit à Render comment déployer ton application.
+# Il créera automatiquement :
+# 1. Une base de données PostgreSQL gratuite
+# 2. Ton application Laravel via Docker
+# 3. Les liens entre les deux !
+
+services:
+  # --------------------------------------------------------
+  # 1. Application Laravel (Web Service Docker)
+  # --------------------------------------------------------
+  - type: web
+    name: calendar-app
+    env: docker
+    plan: free # Change à "starter" si besoin de plus de puissance
+    # Render va construire l'image depuis le Dockerfile du repo
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: APP_NAME
+        value: Calendar
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: false
+      - key: APP_KEY
+        generateValue: true # Render génère une clé sécurisée automatiquement
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_HOST
+        fromDatabase:
+          name: calendar-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: calendar-db
+          property: port
+      - key: DB_DATABASE
+        fromDatabase:
+          name: calendar-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: calendar-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: calendar-db
+          property: password
+      # Les variables vides doivent être remplies dans le Dashboard Render
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        sync: false
+
+databases:
+  # --------------------------------------------------------
+  # 2. Base de données PostgreSQL
+  # --------------------------------------------------------
+  - name: calendar-db
+    databaseName: calendar
+    user: postgres
+    plan: free # La base de données PostgreSQL gratuite se supprime après 90 jours (Avertissement Render)

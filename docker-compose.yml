@@ -1,0 +1,76 @@
+# ============================================================
+# 🐳 Docker Compose — Orchestration de l'application Calendar
+# ============================================================
+#
+# 📚 CONCEPT : Docker Compose
+# Docker Compose permet de définir et gérer des applications
+# multi-conteneurs. Même pour un seul conteneur, il simplifie
+# la configuration (ports, volumes, variables d'env, etc.)
+# au lieu de taper de longues commandes "docker run".
+# ============================================================
+
+services:
+  # ============================================================
+  # 🚀 Service principal : Application Laravel
+  # ============================================================
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: calendar-app
+    ports:
+      - "8000:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - storage-data:/var/www/html/storage/app
+    environment:
+      - APP_NAME=${APP_NAME:-Calendar}
+      - APP_ENV=${APP_ENV:-production}
+      - APP_DEBUG=${APP_DEBUG:-false}
+      - APP_URL=${APP_URL:-http://localhost:8000}
+      - DB_CONNECTION=pgsql
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_DATABASE=${DB_DATABASE:-calendar}
+      - DB_USERNAME=${DB_USERNAME:-postgres}
+      - DB_PASSWORD=${DB_PASSWORD:-secret}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
+      - GOOGLE_REDIRECT_URI=${GOOGLE_REDIRECT_URI:-http://localhost:8000/auth/google/callback}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # ============================================================
+  # 🐘 Service Base de Données : PostgreSQL
+  # ============================================================
+  db:
+    image: postgres:16-alpine
+    container_name: calendar-db
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-calendar}
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-secret}
+    volumes:
+      - pgsql-data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-postgres} -d ${DB_DATABASE:-calendar}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+# ============================================================
+# 📦 Volumes nommés
+# ============================================================
+volumes:
+  pgsql-data:
+    driver: local
+  storage-data:
+    driver: local
