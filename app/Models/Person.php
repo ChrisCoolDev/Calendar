@@ -21,4 +21,9 @@ class Person extends Model
     {
         return date('d-m-Y', strtotime($value));
     }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 }
