@@ -62,5 +62,4 @@ databases:
   # --------------------------------------------------------
   - name: calendar-db
     databaseName: calendar
-    user: postgres
     plan: free # La base de données PostgreSQL gratuite se supprime après 90 jours (Avertissement Render)
